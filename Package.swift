@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.3
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -23,9 +23,13 @@ let package = Package(
 
         // MARK: - PersistenceCore
 
+        // NOTE: Pinned to Swift 5 language mode. This Core Data glue is consumed by neither
+        // FoxDesignKit nor greedy-cleaner; migrating its NSManagedObjectContext concurrency
+        // to Swift 6 strict checking is a separate effort. The package targets swift-tools 6.3.
         .target(
             name: "PersistenceCore",
-            exclude: ["CLAUDE.md"]
+            exclude: ["CLAUDE.md"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
 
         // MARK: - SharedExtensions

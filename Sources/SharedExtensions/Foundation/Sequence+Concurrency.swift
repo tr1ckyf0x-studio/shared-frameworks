@@ -46,8 +46,8 @@ extension Sequence {
 
     /// Позволяет выполнять операции параллельно
     public func concurrentForEach(
-        _ operation: @escaping (Element) async -> Void
-    ) async {
+        _ operation: @escaping @Sendable (Element) async -> Void
+    ) async where Element: Sendable {
         // A task group automatically waits for all of its
         // sub-tasks to complete, while also performing those
         // tasks in parallel:
@@ -61,9 +61,9 @@ extension Sequence {
     }
 
     /// Позволяет выполнять трансформации параллельно
-    public func concurrentMap<T>(
-        _ transform: @escaping (Element) async throws -> T
-    ) async rethrows -> [T] {
+    public func concurrentMap<T: Sendable>(
+        _ transform: @escaping @Sendable (Element) async throws -> T
+    ) async rethrows -> [T] where Element: Sendable {
         let tasks = map { element in
             Task {
                 try await transform(element)
@@ -76,9 +76,9 @@ extension Sequence {
     }
 
     /// Позволяет выполнять трансформации параллельно
-    public func concurrentCompactMap<T>(
-        _ transform: @escaping (Element) async throws -> T?
-    ) async rethrows -> [T] {
+    public func concurrentCompactMap<T: Sendable>(
+        _ transform: @escaping @Sendable (Element) async throws -> T?
+    ) async rethrows -> [T] where Element: Sendable {
         let tasks = map { element in
             Task {
                 try await transform(element)
