@@ -1,4 +1,4 @@
-## [2.0.0] - Next release
+## [2.0.0] - 16-07-2026
 
 - **Breaking:** raised `swift-tools-version` to 6.3; `SharedExtensions` and `SharedProtocolsAndModels` now build in Swift 6 language mode (strict concurrency). Requires Swift 6.3+.
 - **Breaking:** `Sequence.concurrentForEach` / `concurrentMap` / `concurrentCompactMap` now require `Element: Sendable`, a `@Sendable` transform, and a `Sendable` result — call sites over non-`Sendable` types no longer compile.
