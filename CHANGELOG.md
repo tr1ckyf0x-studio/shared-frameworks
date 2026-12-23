@@ -1,6 +1,7 @@
 ## [3.0.0] - 23-12-2026
 
-- **Breaking:** `OpensURL.open(url:)` is now `@MainActor`. Every implementation of it already ended at `UIApplication.open`; without the annotation the requirement was nonisolated while `UIApplication`'s conformance was not, and a consumer compiled with `InferIsolatedConformances` could not use that conformance from a nonisolated context at all.
+- **Breaking:** `UIApplication` no longer conforms to `OpensURL`; use the new `SystemURLOpener` struct, which the package ships for exactly this. The conformance on `UIApplication` could not be saved: `InferIsolatedConformances` infers a conformance's isolation from the *type*, and `UIApplication` is `@MainActor`, so that conformance was isolated whatever the protocol said — and an `any OpensURL` built from an isolated conformance cannot be handed to nonisolated code, a dependency container for instance.
+- **Breaking:** `OpensURL.open(url:)` is now `@MainActor`. Every implementation of it ends at `UIApplication.open` anyway.
 - **Breaking:** `NSManagedObjectContext.SaveCompletionHandler` is `@Sendable`. The handler is called from the task that performs the save, which is not the caller's isolation.
 - **Fixed:** `saveRecursively()` no longer hangs when a parent context's save throws. It bridged a continuation into a detached `Task` that resumed only on success, so the caller awaited forever; the recursion now simply awaits the parent.
 - Added `SharedMacros` with `#URL("…")`, which parses the literal at compile time and rejects a malformed address, one without a scheme, or anything that is not a plain string literal.
