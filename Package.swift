@@ -1,6 +1,7 @@
 // swift-tools-version: 6.3
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
+import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
@@ -11,6 +12,12 @@ let package = Package(
         .library(name: "PersistenceCore", targets: ["PersistenceCore"]),
         .library(name: "SharedExtensions", targets: ["SharedExtensions"]),
         .library(name: "SharedProtocolsAndModels", targets: ["SharedProtocolsAndModels"]),
+        .library(name: "SharedMacros", targets: ["SharedMacros"]),
+    ],
+    dependencies: [
+        // swiftlang's own, and only reached by the macro plugin: a target that does not depend on
+        // `SharedMacros` never builds it.
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "600.0.0" ..< "605.0.0"),
     ],
     targets: [
 
@@ -23,13 +30,9 @@ let package = Package(
 
         // MARK: - PersistenceCore
 
-        // NOTE: Pinned to Swift 5 language mode. This Core Data glue is consumed by neither
-        // FoxDesignKit nor greedy-cleaner; migrating its NSManagedObjectContext concurrency
-        // to Swift 6 strict checking is a separate effort. The package targets swift-tools 6.3.
         .target(
             name: "PersistenceCore",
-            exclude: ["CLAUDE.md"],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            exclude: ["CLAUDE.md"]
         ),
 
         // MARK: - SharedExtensions
@@ -48,6 +51,32 @@ let package = Package(
         .target(
             name: "SharedProtocolsAndModels",
             exclude: ["CLAUDE.md"]
+        ),
+
+        // MARK: - SharedMacros
+
+        .target(
+            name: "SharedMacros",
+            dependencies: ["SharedMacrosPlugin"],
+            exclude: ["CLAUDE.md"]
+        ),
+
+        .macro(
+            name: "SharedMacrosPlugin",
+            dependencies: [
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+            ]
+        ),
+
+        // MARK: - Tests
+
+        .testTarget(
+            name: "SharedMacrosTests",
+            dependencies: [
+                "SharedMacrosPlugin",
+                .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
+            ]
         ),
     ]
 )
