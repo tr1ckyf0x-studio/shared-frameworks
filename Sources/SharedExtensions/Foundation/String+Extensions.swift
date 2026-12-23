@@ -8,13 +8,13 @@
 import Foundation
 
 public extension String {
-    /// Удаляет из строки все символы, кроме разрешенных
+    /// Drops every character outside the allowed set.
     func filter(byAllowedCharacters allowedCharacters: CharacterSet) -> String {
         let filteredScalars = unicodeScalars.filter { allowedCharacters.contains($0) }
         return String(filteredScalars)
     }
 
-    /// Заменяет subrange на переданную строку
+    /// Replaces the subrange with the given string.
     func replacingSubrange(_ subrange: Range<Index>, with replacement: any StringProtocol) -> String {
         let removedCount = self.distance(
             from: subrange.lowerBound,
