@@ -8,7 +8,7 @@
 import Foundation
 
 extension Sequence {
-    /// Позволяет использовать async контекст внутри transform
+    /// Awaits `transform` for each element, in order.
     public func asyncMap<T>(
         _ transform: (Element) async throws -> T
     ) async rethrows -> [T] {
@@ -21,7 +21,7 @@ extension Sequence {
         return values
     }
 
-    /// Позволяет использовать async контекст внутри transform
+    /// Awaits `transform` for each element, in order.
     public func asyncCompactMap<T>(
         _ transform: (Element) async throws -> T?
     ) async rethrows -> [T] {
@@ -35,7 +35,7 @@ extension Sequence {
         return values
     }
 
-    /// Позволяет использовать async контекст внутри transform
+    /// Awaits `transform` for each element, in order.
     public func asyncForEach(
         _ operation: (Element) async throws -> Void
     ) async rethrows {
@@ -44,7 +44,7 @@ extension Sequence {
         }
     }
 
-    /// Позволяет выполнять операции параллельно
+    /// Runs the operation over every element at once, in a task group.
     public func concurrentForEach(
         _ operation: @escaping @Sendable (Element) async -> Void
     ) async where Element: Sendable {
@@ -60,7 +60,7 @@ extension Sequence {
         }
     }
 
-    /// Позволяет выполнять трансформации параллельно
+    /// Transforms every element at once, in a task group.
     public func concurrentMap<T: Sendable>(
         _ transform: @escaping @Sendable (Element) async throws -> T
     ) async rethrows -> [T] where Element: Sendable {
@@ -75,7 +75,7 @@ extension Sequence {
         }
     }
 
-    /// Позволяет выполнять трансформации параллельно
+    /// Transforms every element at once, in a task group.
     public func concurrentCompactMap<T: Sendable>(
         _ transform: @escaping @Sendable (Element) async throws -> T?
     ) async rethrows -> [T] where Element: Sendable {

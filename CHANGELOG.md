@@ -1,3 +1,14 @@
+## [3.0.0] - 23-12-2026
+
+- **Breaking:** `OpensURL.open(url:)` is now `@MainActor`. Every implementation of it already ended at `UIApplication.open`; without the annotation the requirement was nonisolated while `UIApplication`'s conformance was not, and a consumer compiled with `InferIsolatedConformances` could not use that conformance from a nonisolated context at all.
+- **Breaking:** `NSManagedObjectContext.SaveCompletionHandler` is `@Sendable`. The handler is called from the task that performs the save, which is not the caller's isolation.
+- **Fixed:** `saveRecursively()` no longer hangs when a parent context's save throws. It bridged a continuation into a detached `Task` that resumed only on success, so the caller awaited forever; the recursion now simply awaits the parent.
+- Added `SharedMacros` with `#URL("…")`, which parses the literal at compile time and rejects a malformed address, one without a scheme, or anything that is not a plain string literal.
+- `PersistenceCore` builds in the Swift 6 language mode; its `.swiftLanguageMode(.v5)` escape hatch is gone.
+- Documented `RequestsReview` as superseded: `SKStoreReviewController.requestReview()` has been replaced twice over, and Apple says not to call any of them in response to a tap.
+- Moved `Tests/SharedExtensions` to `Tests/SharedExtensionsTests`, which is where SwiftPM looks for the target's sources.
+- Translated the last Russian doc comments to English.
+
 ## [2.0.0] - 16-07-2026
 
 - **Breaking:** raised `swift-tools-version` to 6.3; `SharedExtensions` and `SharedProtocolsAndModels` now build in Swift 6 language mode (strict concurrency). Requires Swift 6.3+.

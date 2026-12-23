@@ -37,44 +37,39 @@ public extension NSManagedObjectContext {
 }
 
 public extension NSManagedObjectContext {
-    typealias SaveCompletionHandler = (Error?) -> Void
+    typealias SaveCompletionHandler = @Sendable (Error?) -> Void
 
-    /// Рекурсивно сохраняет контекст. По завершении вызывает completionHandler на `DispatchQueue.main`
+    /// Saves this context and every parent above it, calling back on the main queue.
+    ///
+    /// The handler is `@Sendable` because it is called from the task that performs the save, which
+    /// is not the caller's isolation.
     func saveRecursively(completionHandler: SaveCompletionHandler? = nil) {
-        func finish(_ error: Error? = nil) {
-            DispatchQueue.main.async { completionHandler?(error)  }
-        }
-
         Task {
+            // One hand-off, not one per branch: a `sending` value may cross an isolation boundary
+            // once, and calling the handler in both `do` and `catch` counts as two.
+            let failure: Error?
             do {
                 try await saveRecursively()
-                finish()
+                failure = nil
             } catch {
-                finish(error)
+                failure = error
             }
+
+            await MainActor.run { completionHandler?(failure) }
         }
     }
 
-    /// Рекурсивно сохраняет контекст.
+    /// Saves this context and every parent above it.
+    ///
+    /// Each context is saved on its own queue through `perform`, and the recursion simply awaits the
+    /// parent — an earlier version bridged a continuation into a detached `Task`, which left the
+    /// caller awaiting forever whenever a parent's save threw.
     func saveRecursively() async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            perform { [self] in
-                guard hasChanges else { return continuation.resume() }
-
-                do {
-                    try save()
-                    if let parent {
-                        Task {
-                            try await parent.saveRecursively()
-                            continuation.resume()
-                        }
-                    } else {
-                        continuation.resume()
-                    }
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
+        try await perform { [self] in
+            guard hasChanges else { return }
+            try save()
         }
+
+        try await parent?.saveRecursively()
     }
 }

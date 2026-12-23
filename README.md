@@ -10,12 +10,16 @@ A Swift Package containing reusable libraries shared across Fox Studio projects.
 | **PersistenceCore** | Core Data abstraction layer — persistent container setup, managed object utilities, recursive context saving |
 | **SharedExtensions** | Extensions for standard Swift/Apple types: `Array`, `String`, `Date`, `CGSize`, and async `Sequence` operations |
 | **SharedProtocolsAndModels** | Common protocols for validation, value mapping, singletons, MVVM configuration, and StoreKit/URL handling |
+| **SharedMacros** | Macros that check a literal at compile time. `#URL("…")` so far |
 
 ## Requirements
 
-- **Swift** 5.9+
+- **Swift** 6.3+ (the package builds in the Swift 6 language mode)
 - **iOS** 16+
 - **macOS** 13+
+
+The only external dependency is [swift-syntax](https://github.com/swiftlang/swift-syntax), and only
+`SharedMacros` reaches it: a target that does not depend on that product never builds it.
 
 ## Installation
 
@@ -23,7 +27,7 @@ Add the package via Swift Package Manager in Xcode or `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/tr1ckyf0x-studio/shared-frameworks.git", from: "1.1.0")
+    .package(url: "https://github.com/tr1ckyf0x-studio/shared-frameworks.git", from: "3.0.0")
 ],
 targets: [
     .target(
@@ -33,6 +37,7 @@ targets: [
             .product(name: "PersistenceCore", package: "shared-frameworks"),
             .product(name: "SharedExtensions", package: "shared-frameworks"),
             .product(name: "SharedProtocolsAndModels", package: "shared-frameworks"),
+            .product(name: "SharedMacros", package: "shared-frameworks"),
         ]
     )
 ]
@@ -89,11 +94,13 @@ The three protocols compose — a single coordinator can drive a sidebar, a navi
 import PersistenceCore
 
 let service = CoreDataService(
-    storeType: .sqlite(url: storeURL),
-    containerName: "MyModel",
-    modelURL: Bundle.main.url(forResource: "MyModel", withExtension: "momd")!
+    storeType: .sqlite(storeURL),
+    persistentContainerName: "MyModel",
+    managedObjectModelURL: Bundle.main.url(forResource: "MyModel", withExtension: "momd")!
 )
-try await service.createHostContainer()
+
+// Saves this context and every parent above it.
+try await context.saveRecursively()
 ```
 
 ### SharedExtensions
@@ -126,6 +133,17 @@ struct UserMapper: MapsValue {
     typealias Input = UserDTO
     typealias Output = User
     func mapValue(from object: UserDTO?) -> User { ... }
+}
+```
+
+### SharedMacros
+
+```swift
+import SharedMacros
+
+enum Links {
+    // A typo here is a compile error, not a crash at launch.
+    static let appStore = #URL("https://apps.apple.com/app/id1575138731")
 }
 ```
 

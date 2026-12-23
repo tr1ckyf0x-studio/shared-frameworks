@@ -4,8 +4,8 @@ public protocol MapsValue<Input, Output> {
     associatedtype Input
     associatedtype Output
 
-    /// Сущность, описывающая алгоритм преобразования из одного типа в другой
-    /// - Parameter object: Исходный тип объекта
-    /// - Returns: Преобразованный тип объекта
+    /// Converts one type into another.
+    /// - Parameter object: the value to convert.
+    /// - Returns: the converted value.
     func mapValue(from object: Input?) -> Output
 }
